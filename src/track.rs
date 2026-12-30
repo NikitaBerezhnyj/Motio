@@ -63,10 +63,12 @@ impl Track {
 
     /// Distance to the nearest wall; negative outside the road.
     pub fn clearance(&self, p: Pos2) -> f32 {
-        if p.x < 0.0 || p.y < 0.0 || p.x >= self.size.x || p.y >= self.size.y {
+        let (x, y) = ((p.x / CELL).floor(), (p.y / CELL).floor());
+        let rows = self.grid.len() / self.columns;
+        if x < 0.0 || y < 0.0 || x >= self.columns as f32 || y >= rows as f32 {
             return -1.0;
         }
-        self.grid[(p.y / CELL) as usize * self.columns + (p.x / CELL) as usize]
+        self.grid[y as usize * self.columns + x as usize]
     }
 
     pub fn raycast(&self, from: Pos2, direction: Vec2, range: f32) -> f32 {
@@ -79,6 +81,11 @@ impl Track {
             travelled += clearance;
         }
         travelled.min(range)
+    }
+
+    #[cfg(test)]
+    pub fn narrowest_half_width(&self) -> f32 {
+        self.half_widths.iter().copied().fold(f32::MAX, f32::min)
     }
 
     pub fn start_half_width(&self) -> f32 {
@@ -115,13 +122,18 @@ impl Track {
 /// Keeps a wall between sections that run close to each other.
 fn half_widths(points: &[Pos2], cumulative: &[f32], full: f32) -> Vec<f32> {
     let length = cumulative[points.len()];
+    let apart = |i: usize, j: usize| {
+        let along = (cumulative[i] - cumulative[j]).abs();
+        along.min(length - along)
+    };
+    let crossings = crossings(points, apart);
     let tight: Vec<f32> = (0..points.len())
         .map(|i| {
+            if crossings.iter().any(|&c| apart(i, c) <= SEPARATE) {
+                return full;
+            }
             let gap = (0..points.len())
-                .filter(|&j| {
-                    let along = (cumulative[i] - cumulative[j]).abs();
-                    along.min(length - along) > SEPARATE
-                })
+                .filter(|&j| apart(i, j) > SEPARATE)
                 .map(|j| points[i].distance(points[j]))
                 .fold(f32::MAX, f32::min);
             (gap / 2.0 - 2.0).max(MIN_HALF_WIDTH).min(full)
@@ -131,6 +143,27 @@ fn half_widths(points: &[Pos2], cumulative: &[f32], full: f32) -> Vec<f32> {
     (0..n)
         .map(|i| (0..9).map(|k| tight[(i + n + k - 4) % n]).sum::<f32>() / 9.0)
         .collect()
+}
+
+/// Points where the road runs over itself on purpose, so there is nothing to keep apart.
+fn crossings(points: &[Pos2], apart: impl Fn(usize, usize) -> f32) -> Vec<usize> {
+    let n = points.len();
+    let side = |a: Pos2, b: Pos2, p: Pos2| (b - a).x * (p - a).y - (b - a).y * (p - a).x;
+    let mut found = Vec::new();
+    for i in 0..n {
+        let (a, b) = (points[i], points[(i + 1) % n]);
+        for j in i + 1..n {
+            let (c, d) = (points[j], points[(j + 1) % n]);
+            if a.distance_sq(c) < 1024.0
+                && apart(i, j) > SEPARATE
+                && side(a, b, c) * side(a, b, d) < 0.0
+                && side(c, d, a) * side(c, d, b) < 0.0
+            {
+                found.extend([i, j]);
+            }
+        }
+    }
+    found
 }
 
 fn project(p: Pos2, a: Pos2, b: Pos2) -> (f32, f32) {

@@ -166,11 +166,13 @@ mod tests {
     }
 
     #[test]
-    fn every_builtin_track_starts_on_the_road() {
+    fn builtin_tracks_start_on_a_road_that_stays_wide() {
         for layout in builtin() {
             let track = layout.build();
             let (start, _) = track.start();
             assert!(track.clearance(start) > 12.0, "{}", layout.name);
+            let narrowest = 2.0 * track.narrowest_half_width();
+            assert!(narrowest >= 55.0, "{} narrows to {narrowest}", layout.name);
         }
     }
 
