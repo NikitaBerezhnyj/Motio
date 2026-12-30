@@ -1,6 +1,5 @@
 use crate::car::{Car, SENSOR_ANGLES};
 use crate::track::{CELL, Track, WORLD};
-use crate::trainer::Trainer;
 use eframe::egui::{self, Color32, Pos2, Rect, Stroke, Vec2, pos2, vec2};
 
 const GRASS: Color32 = Color32::from_rgb(30, 52, 38);
@@ -61,7 +60,24 @@ pub fn sketch(ui: &mut egui::Ui, stroke: &mut Vec<Pos2>) -> bool {
     response.drag_stopped()
 }
 
-pub fn draw(ui: &mut egui::Ui, texture: &egui::TextureHandle, trainer: &Trainer, sensors: bool) {
+pub struct Racer<'a> {
+    pub car: &'a Car,
+    pub color: Color32,
+    pub name: Option<&'a str>,
+}
+
+pub fn color(index: usize) -> Color32 {
+    egui::ecolor::Hsva::new(index as f32 * 0.618 % 1.0, 0.8, 0.95, 1.0).into()
+}
+
+pub fn draw(
+    ui: &mut egui::Ui,
+    texture: &egui::TextureHandle,
+    track: &Track,
+    racers: &[Racer],
+    focus: usize,
+    sensors: bool,
+) {
     let area = ui.available_rect_before_wrap();
     let (world, scale) = fit(area);
     let screen = |p: Pos2| world.min + p.to_vec2() * scale;
@@ -69,17 +85,17 @@ pub fn draw(ui: &mut egui::Ui, texture: &egui::TextureHandle, trainer: &Trainer,
     let uv = Rect::from_min_max(Pos2::ZERO, pos2(1.0, 1.0));
     painter.image(texture.id(), world, uv, Color32::WHITE);
 
-    let (start, heading) = trainer.track.start();
-    let across = Vec2::angled(heading).rot90() * 32.0;
+    let (start, heading) = track.start();
+    let across = Vec2::angled(heading).rot90() * (track.width() / 2.0 - 2.0);
     let line = [screen(start - across), screen(start + across)];
     painter.line_segment(line, Stroke::new(3.0 * scale, Color32::WHITE));
 
-    let draw_car = |index: usize, car: &Car| {
+    let draw_car = |racer: &Racer| {
+        let car = racer.car;
         let forward = Vec2::angled(car.heading);
         let side = forward.rot90();
         let at = |x: f32, y: f32| screen(car.position + forward * x + side * y);
-        let mut color: Color32 =
-            egui::ecolor::Hsva::new(index as f32 * 0.618 % 1.0, 0.8, 0.95, 1.0).into();
+        let mut color = racer.color;
         let mut rubber = Color32::BLACK;
         if !car.alive {
             color = color.gamma_multiply(0.25);
@@ -111,29 +127,37 @@ pub fn draw(ui: &mut egui::Ui, texture: &egui::TextureHandle, trainer: &Trainer,
         );
     };
 
-    let leader = trainer.leader();
     for alive in [false, true] {
-        for (index, car) in trainer.cars.iter().enumerate() {
-            if car.alive == alive && index != leader {
-                draw_car(index, car);
+        for (index, racer) in racers.iter().enumerate() {
+            if racer.car.alive == alive && index != focus {
+                draw_car(racer);
             }
         }
     }
 
-    let car = &trainer.cars[leader];
-    if sensors && car.alive {
-        for (angle, reading) in SENSOR_ANGLES.iter().zip(car.sensors(&trainer.track)) {
-            let end = car.position + Vec2::angled(car.heading + angle) * reading;
-            let ray = [screen(car.position), screen(end)];
-            painter.line_segment(ray, Stroke::new(1.0, Color32::from_white_alpha(110)));
-            painter.circle_filled(screen(end), 2.0, Color32::WHITE);
+    if let Some(racer) = racers.get(focus) {
+        let car = racer.car;
+        if sensors && car.alive {
+            for (angle, reading) in SENSOR_ANGLES.iter().zip(car.sensors(track)) {
+                let end = car.position + Vec2::angled(car.heading + angle) * reading;
+                let ray = [screen(car.position), screen(end)];
+                painter.line_segment(ray, Stroke::new(1.0, Color32::from_white_alpha(110)));
+                painter.circle_filled(screen(end), 2.0, Color32::WHITE);
+            }
+        }
+        draw_car(racer);
+        painter.circle_stroke(
+            screen(car.position),
+            13.0 * scale,
+            Stroke::new(1.5, Color32::WHITE),
+        );
+    }
+    for racer in racers {
+        if let Some(name) = racer.name {
+            let at = screen(racer.car.position) - vec2(0.0, 18.0 * scale);
+            let font = egui::FontId::proportional(13.0);
+            painter.text(at, egui::Align2::CENTER_BOTTOM, name, font, racer.color);
         }
     }
-    draw_car(leader, car);
-    painter.circle_stroke(
-        screen(car.position),
-        13.0 * scale,
-        Stroke::new(1.5, Color32::WHITE),
-    );
     ui.allocate_rect(area, egui::Sense::hover());
 }

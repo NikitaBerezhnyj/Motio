@@ -50,6 +50,15 @@ impl Car {
         }
     }
 
+    pub fn laps(&self) -> u32 {
+        self.laps
+    }
+
+    /// Seconds spent driving.
+    pub fn age(&self) -> f32 {
+        self.age
+    }
+
     pub fn sensors(&self, track: &Track) -> [f32; 5] {
         SENSOR_ANGLES.map(|angle| {
             track.raycast(
