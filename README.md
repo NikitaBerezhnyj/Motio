@@ -13,7 +13,7 @@ A hundred cars start on the same track. Each sees five rays to the edge of the r
 - Progress is saved after every generation to `save/training.json` and resumed on the next launch.
 - Three built-in tracks, plus your own: draw a loop with the mouse and it becomes a road, kept in `save/tracks.json`.
 - Switching tracks keeps the trained networks, so you can see how well they cope somewhere new.
-- All 40 circuits from the F1 dataset, at one common scale. Where a real track passes close to itself, the road narrows.
+- All 40 circuits from the F1 dataset, at one common scale. Sections that run closer than the road is wide are moved apart, so shapes are adapted rather than exact.
 - Camera: zoom with the wheel, drag to pan, or follow the leader.
 - Champions: save the best driver of the last generation, name it, and race chosen champions over three laps, passing through each other.
 
@@ -23,7 +23,7 @@ Planned, in order:
 2. Click a car to see its inputs and neurons.
 3. A visual design pass.
 
-Switching tracks during training is cheap: a population trained elsewhere usually laps a new circuit within a few generations. A few circuits can trap it, and then starting over helps. A single champion has no such margin and can crash on a track it has never seen.
+Switching tracks during training is cheap: a population trained elsewhere usually laps a new circuit within a few generations. A single champion has no such margin and can crash on a track it has never seen.
 
 ## Technologies Used
 
