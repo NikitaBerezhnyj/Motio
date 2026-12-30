@@ -4,7 +4,7 @@
 
 ## Overview
 
-A hundred cars start on the same track. Each sees five rays to the edge of the road plus its own speed, and a hand-written 6 → 8 → 2 network turns that into steering and gas/brake. A generation lasts up to 45 seconds and is scored by distance along the track. The four best survive unchanged, the rest are mutated children of tournament winners. Grip is limited, so tight corners require braking.
+A hundred cars start on the same track. Each sees five rays to the edge of the road plus its own speed, and a hand-written 6 → 8 → 2 network turns that into steering and gas/brake. A generation lasts 45 seconds or more, depending on track length, and is scored by distance along the track. The four best survive unchanged, the rest are mutated children of tournament winners. Grip is limited, so tight corners require braking.
 
 ## Features
 
@@ -13,17 +13,17 @@ A hundred cars start on the same track. Each sees five rays to the edge of the r
 - Progress is saved after every generation to `save/training.json` and resumed on the next launch.
 - Three built-in tracks, plus your own: draw a loop with the mouse and it becomes a road, kept in `save/tracks.json`.
 - Switching tracks keeps the trained networks, so you can see how well they cope somewhere new.
-- F1 circuits: Monza, Silverstone, Spa, Red Bull Ring, Interlagos and Suzuka. The longer ones take tens of generations to learn.
+- All 40 circuits from the F1 dataset, at one common scale. Where a real track passes close to itself, the road narrows.
+- Camera: zoom with the wheel, drag to pan, or follow the leader.
 - Champions: save the best driver of the last generation, name it, and race chosen champions over three laps, passing through each other.
 
 Planned, in order:
 
 1. Real races: a starting grid, collisions, and sensors that see other cars, so drivers learn to avoid each other.
-2. A bigger world with camera zoom, which would let Monaco in: at this scale its hairpin is too tight to drive.
-3. Click a car to see its inputs and neurons.
-4. A visual design pass.
+2. Click a car to see its inputs and neurons.
+3. A visual design pass.
 
-Switching tracks during training is cheap: a population trained elsewhere usually finds a lap on a new circuit within a few generations. A single champion has no such margin and can crash on a track it has never seen. Distances are fed to the network relative to road width, which helps champions trained on one F1 circuit drive the others.
+Switching tracks during training is cheap: a population trained elsewhere usually laps a new circuit within a few generations. A few circuits can trap it, and then starting over helps. A single champion has no such margin and can crash on a track it has never seen.
 
 ## Technologies Used
 
@@ -39,7 +39,7 @@ To get started with Motio, follow these steps:
 
 1. Install [Rust](https://rustup.rs).
 2. Run `cargo run --release`.
-3. Run `cargo test --release` to check that every built-in track can still be learned.
+3. Run `cargo test --release` to check that training still works.
 
 ## Usage
 
