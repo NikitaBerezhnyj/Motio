@@ -1,4 +1,5 @@
 use crate::brain::{Brain, INPUTS};
+use crate::layout;
 use crate::track::Track;
 use eframe::egui::{Pos2, Vec2};
 
@@ -75,7 +76,9 @@ impl Car {
         }
         let mut inputs = [self.speed / MAX_SPEED; INPUTS];
         for (input, reading) in inputs.iter_mut().zip(self.sensors(track)) {
-            *input = reading / SENSOR_RANGE;
+            // Distances are relative to road width, so what was learned on a wide track
+            // still makes sense on a narrow one.
+            *input = (reading * layout::WIDTH / track.width() / SENSOR_RANGE).min(1.0);
         }
         let [steering, pedal] = brain.think(inputs);
 

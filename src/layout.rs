@@ -2,7 +2,7 @@ use crate::track::{Track, WORLD};
 use eframe::egui::{Pos2, pos2};
 use serde::{Deserialize, Serialize};
 
-const WIDTH: f32 = 70.0;
+pub const WIDTH: f32 = 70.0;
 /// Converted from github.com/bacinger/f1-circuits (MIT, see assets/f1-circuits.LICENSE.md).
 const CIRCUITS: &str = include_str!("../assets/f1-circuits.json");
 const MARGIN: f32 = 45.0;
