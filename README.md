@@ -1,33 +1,53 @@
 # Motio
 
-2D-машинки вчаться їздити: кожною керує маленька нейромережа, а еволюційний алгоритм відбирає найкращих.
+2D F1-style cars that learn to drive: each one is steered by a small neural network, and an evolutionary algorithm keeps the best.
 
-## Запуск
+## Overview
 
-```sh
-cargo run --release
-cargo test --release
-```
+A hundred cars start on the same track. Each sees five rays to the edge of the road plus its own speed, and a hand-written 6 → 8 → 2 network turns that into steering and gas/brake. A generation lasts up to 45 seconds and is scored by distance along the track. The four best survive unchanged, the rest are mutated children of tournament winners. Grip is limited, so tight corners require braking.
 
-Пробіл ставить на паузу. Навчання зберігається після кожного покоління в `save/training.json`.
+## Features
 
-## Як це працює
+- Live training with distinctly coloured cars and the leader's sensor rays.
+- Simulation speed from 1x to 50x, pause, and a best-per-generation graph.
+- Progress is saved after every generation to `save/training.json` and resumed on the next launch.
 
-- **Очі:** п'ять променів до краю траси та власна швидкість.
-- **Мозок:** мережа 6 → 8 → 2 (кермо, газ/гальмо), написана вручну.
-- **Відбір:** 100 машинок, покоління триває до 45 с. Оцінка — відстань уздовж траси. Чотири найкращі переходять без змін, решта — нащадки переможців турнірів із мутаціями.
-- **Фізика:** зчеплення обмежене, тож перед крутим поворотом треба гальмувати.
+Planned, in order:
 
-## Стек
+1. Champions: save the best car with a name and colour, then race chosen champions against each other.
+2. Draw your own tracks with the mouse, save them and pick one.
+3. F1 circuit presets from [bacinger/f1-circuits](https://github.com/bacinger/f1-circuits) (GeoJSON, MIT, attribution required), names only, with camera zoom for large tracks.
+4. Click a car to see its inputs and neurons.
+5. A visual design pass.
 
-Rust, `eframe`/`egui` (вікно й малювання), `egui_plot` (графік), `serde_json` (збереження). ML-бібліотек немає: мережа крихітна, а її нутрощі хочеться бачити.
+A champion trained on one track may fail on another. If that gets in the way, training could switch tracks between generations.
 
-## Далі
+## Technologies Used
 
-1. **Чемпіони:** зберігати найкращу машинку з назвою й кольором, список, заїзд вибраних між собою.
-2. **Свої траси:** малювання мишкою (замкнути, згладити, перевірити), збереження, вибір траси.
-3. **Траси F1:** пресети з [bacinger/f1-circuits](https://github.com/bacinger/f1-circuits) (GeoJSON, MIT, потрібна атрибуція). Лише назви, без логотипів. Великі траси вимагатимуть камери із зумом.
-4. **Мозок лідера:** клік по машинці показує входи й нейрони.
-5. **Вигляд:** окремий прохід по дизайну.
+- Rust
+- `eframe` / `egui` for the window and drawing, `egui_plot` for the graph
+- `serde` / `serde_json` for saves
+- No ML libraries: the network is tiny and its internals are meant to be visible
 
-Чемпіон, навчений на одній трасі, може не впоратися з іншою. Якщо це заважатиме, допоможе тренування зі зміною трас між поколіннями.
+## Getting Started
+
+To get started with Motio, follow these steps:
+
+1. Install [Rust](https://rustup.rs).
+2. Run `cargo run --release`.
+3. Run `cargo test --release` to check that training still learns a lap.
+
+## Usage
+
+Once the project is running, you can:
+
+1. Raise the speed slider to train faster.
+2. Press Space to pause.
+3. Start training over with the button in the side panel.
+
+## License & Community Guidelines
+
+- [License](LICENSE) — project license.
+- [Code of Conduct](CODE_OF_CONDUCT.md) — expected behavior for contributors.
+- [Contributing Guide](CONTRIBUTING.md) — how to help the project.
+- [Security Policy](SECURITY.md) — reporting security issues.
