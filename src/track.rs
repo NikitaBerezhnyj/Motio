@@ -46,28 +46,6 @@ impl Track {
         }
     }
 
-    pub fn default_circuit() -> Self {
-        let controls = [
-            (150.0, 150.0),
-            (450.0, 100.0),
-            (750.0, 140.0),
-            (1050.0, 110.0),
-            (1110.0, 280.0),
-            (920.0, 350.0),
-            (700.0, 290.0),
-            (560.0, 400.0),
-            (720.0, 510.0),
-            (1060.0, 540.0),
-            (1080.0, 710.0),
-            (750.0, 740.0),
-            (380.0, 690.0),
-            (140.0, 620.0),
-            (260.0, 430.0),
-            (110.0, 300.0),
-        ];
-        Self::new(&controls.map(|(x, y)| pos2(x, y)), 70.0)
-    }
-
     /// Distance to the nearest wall; negative outside the road.
     pub fn clearance(&self, p: Pos2) -> f32 {
         if p.x < 0.0 || p.y < 0.0 || p.x >= WORLD.x || p.y >= WORLD.y {
@@ -158,7 +136,7 @@ mod tests {
 
     #[test]
     fn road_is_inside_and_rays_stop_at_walls() {
-        let track = Track::default_circuit();
+        let track = crate::layout::builtin()[0].build();
         let (start, heading) = track.start();
         assert!(track.clearance(start) > 30.0);
         let side = Vec2::angled(heading + std::f32::consts::FRAC_PI_2);

@@ -1,19 +1,26 @@
 mod brain;
 mod car;
+mod layout;
+mod storage;
 mod track;
 mod trainer;
 mod view;
 
 use car::DT;
 use eframe::egui;
-use std::path::Path;
-use track::Track;
+use layout::Layout;
+use std::{io, path::Path};
 use trainer::{POPULATION, Trainer};
 
 const SAVE_PATH: &str = "save/training.json";
+const TRACKS_PATH: &str = "save/tracks.json";
 
 struct App {
     trainer: Trainer,
+    builtin: Vec<Layout>,
+    custom: Vec<Layout>,
+    /// The mouse stroke while a new track is being drawn.
+    drawing: Option<Vec<egui::Pos2>>,
     track_texture: Option<egui::TextureHandle>,
     speed: u32,
     paused: bool,
@@ -24,27 +31,121 @@ struct App {
 
 impl App {
     fn new() -> Self {
-        let mut trainer = new_trainer();
+        let builtin = layout::builtin();
+        let mut status = String::new();
+        let tracks_path = Path::new(TRACKS_PATH);
+        let custom = storage::read(tracks_path).unwrap_or_else(|error| {
+            if error.kind() != io::ErrorKind::NotFound {
+                status = storage::set_aside(tracks_path, error);
+            }
+            Vec::new()
+        });
+        let mut trainer = Trainer::new(&builtin[0], fastrand::u64(..));
         let path = Path::new(SAVE_PATH);
-        let status = match trainer.load(path) {
-            Ok(()) => format!("Продовжуємо з покоління {}", trainer.generation()),
-            Err(error) if error.kind() == std::io::ErrorKind::NotFound => String::new(),
+        let restored = match trainer.load(path) {
+            Ok(()) => true,
             Err(error) => {
-                let backup = path.with_extension("bak");
-                match std::fs::rename(path, &backup) {
-                    Ok(()) => format!("Збереження не прочиталось, копія в {}", backup.display()),
-                    Err(_) => format!("Збереження не прочиталось: {error}"),
+                if error.kind() != io::ErrorKind::NotFound {
+                    status = storage::set_aside(path, error);
                 }
+                false
             }
         };
-        Self {
+        let mut app = Self {
             trainer,
+            builtin,
+            custom,
+            drawing: None,
             track_texture: None,
             speed: 1,
             paused: false,
             show_sensors: true,
             pending_ticks: 0.0,
             status,
+        };
+        let saved = app.layouts().find(|l| l.name == app.trainer.track_name());
+        let layout = saved.unwrap_or(&app.builtin[0]).clone();
+        app.trainer.set_track(&layout);
+        if restored {
+            app.status = format!("Продовжуємо з покоління {}", app.trainer.generation());
+        }
+        app
+    }
+
+    fn layouts(&self) -> impl Iterator<Item = &Layout> {
+        self.builtin.iter().chain(&self.custom)
+    }
+
+    fn select(&mut self, layout: &Layout) {
+        self.trainer.set_track(layout);
+        self.track_texture = None;
+        self.status = String::new();
+        self.save();
+    }
+
+    fn save_tracks(&mut self) {
+        if let Err(error) = storage::write(Path::new(TRACKS_PATH), &self.custom) {
+            self.status = format!("Не вдалося зберегти траси: {error}");
+        }
+    }
+
+    fn finish_drawing(&mut self, stroke: &[egui::Pos2]) {
+        let name = (1..)
+            .map(|n| format!("Моя траса {n}"))
+            .find(|name| self.layouts().all(|l| &l.name != name))
+            .unwrap_or_default();
+        let Some(layout) = Layout::from_stroke(name, stroke) else {
+            self.status = "Замала траса, намалюй більшу".to_owned();
+            return;
+        };
+        self.drawing = None;
+        self.custom.push(layout.clone());
+        self.select(&layout);
+        self.save_tracks();
+    }
+
+    fn track_controls(&mut self, ui: &mut egui::Ui) {
+        if self.drawing.is_some() {
+            if ui.button("Скасувати малювання").clicked()
+                || ui.input(|i| i.key_pressed(egui::Key::Escape))
+            {
+                self.drawing = None;
+                self.status = String::new();
+            }
+            return;
+        }
+
+        let current = self.trainer.track_name().to_owned();
+        let mut chosen = None;
+        egui::ComboBox::from_label("траса")
+            .selected_text(&current)
+            .show_ui(ui, |ui| {
+                for layout in self.layouts() {
+                    if ui
+                        .selectable_label(layout.name == current, &layout.name)
+                        .clicked()
+                    {
+                        chosen = Some(layout.clone());
+                    }
+                }
+            });
+        if let Some(layout) = chosen {
+            self.select(&layout);
+        }
+
+        if ui.button("Намалювати трасу").clicked() {
+            self.drawing = Some(Vec::new());
+            self.status = String::new();
+        }
+        if let Some(index) = self.custom.iter().position(|l| l.name == current) {
+            ui.menu_button("Видалити трасу", |ui| {
+                if ui.button(format!("Так, видалити «{current}»")).clicked() {
+                    self.custom.remove(index);
+                    let fallback = self.builtin[0].clone();
+                    self.select(&fallback);
+                    self.save_tracks();
+                }
+            });
         }
     }
 
@@ -66,6 +167,8 @@ impl App {
 
     fn controls(&mut self, ui: &mut egui::Ui) {
         ui.heading("Motio");
+        self.track_controls(ui);
+        ui.separator();
         ui.label(format!("Покоління: {}", self.trainer.generation()));
         ui.label(format!("Їдуть: {} з {POPULATION}", self.trainer.alive()));
         let leader = &self.trainer.cars[self.trainer.leader()];
@@ -109,22 +212,19 @@ impl App {
         ui.separator();
         ui.menu_button("Почати заново", |ui| {
             if ui.button("Так, стерти навчання").clicked() {
-                self.trainer = new_trainer();
-                self.status = String::new();
-                self.save();
+                let layout = self.layouts().find(|l| l.name == self.trainer.track_name());
+                let layout = layout.unwrap_or(&self.builtin[0]).clone();
+                self.trainer = Trainer::new(&layout, fastrand::u64(..));
+                self.select(&layout);
             }
         });
         ui.label(&self.status);
     }
 }
 
-fn new_trainer() -> Trainer {
-    Trainer::new(Track::default_circuit(), fastrand::u64(..))
-}
-
 impl eframe::App for App {
     fn ui(&mut self, ui: &mut egui::Ui, _frame: &mut eframe::Frame) {
-        if !self.paused {
+        if !self.paused && self.drawing.is_none() {
             let seconds = ui.input(|i| i.stable_dt);
             self.simulate(seconds);
             ui.ctx().request_repaint();
@@ -133,6 +233,13 @@ impl eframe::App for App {
             .exact_size(260.0)
             .show(ui, |ui| self.controls(ui));
         egui::CentralPanel::default().show(ui, |ui| {
+            if let Some(stroke) = &mut self.drawing {
+                if view::sketch(ui, stroke) {
+                    let stroke = std::mem::take(stroke);
+                    self.finish_drawing(&stroke);
+                }
+                return;
+            }
             let texture = self
                 .track_texture
                 .get_or_insert_with(|| view::track_texture(ui.ctx(), &self.trainer.track));

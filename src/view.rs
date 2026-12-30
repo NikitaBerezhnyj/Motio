@@ -1,7 +1,7 @@
 use crate::car::{Car, SENSOR_ANGLES};
 use crate::track::{CELL, Track, WORLD};
 use crate::trainer::Trainer;
-use eframe::egui::{self, Color32, Pos2, Rect, Stroke, Vec2, pos2};
+use eframe::egui::{self, Color32, Pos2, Rect, Stroke, Vec2, pos2, vec2};
 
 const GRASS: Color32 = Color32::from_rgb(30, 52, 38);
 const ASPHALT: Color32 = Color32::from_rgb(62, 64, 70);
@@ -24,10 +24,46 @@ pub fn track_texture(ctx: &egui::Context, track: &Track) -> egui::TextureHandle 
     ctx.load_texture("track", image, egui::TextureOptions::LINEAR)
 }
 
+/// The whole world fitted into the area, keeping its proportions.
+fn fit(area: Rect) -> (Rect, f32) {
+    let scale = (area.width() / WORLD.x).min(area.height() / WORLD.y);
+    (Rect::from_center_size(area.center(), WORLD * scale), scale)
+}
+
+/// Collects one mouse stroke in world coordinates; returns true when the button is released.
+pub fn sketch(ui: &mut egui::Ui, stroke: &mut Vec<Pos2>) -> bool {
+    let area = ui.available_rect_before_wrap();
+    let (world, scale) = fit(area);
+    let response = ui.allocate_rect(area, egui::Sense::drag());
+    if response.drag_started() {
+        stroke.clear();
+    }
+    if response.dragged()
+        && let Some(pointer) = response.interact_pointer_pos()
+    {
+        stroke.push(((pointer - world.min) / scale).to_pos2());
+    }
+
+    let painter = ui.painter_at(area);
+    painter.rect_filled(world, 0.0, GRASS);
+    let screen: Vec<Pos2> = stroke
+        .iter()
+        .map(|p| world.min + p.to_vec2() * scale)
+        .collect();
+    if let Some(&start) = screen.first() {
+        painter.circle_filled(start, 7.0, Color32::WHITE);
+    }
+    painter.add(egui::Shape::line(screen, Stroke::new(4.0, EDGE)));
+    let hint = "Затисни ліву кнопку і обведи трасу одним рухом";
+    let top = world.center_top() + vec2(0.0, 24.0);
+    let font = egui::FontId::proportional(18.0);
+    painter.text(top, egui::Align2::CENTER_CENTER, hint, font, EDGE);
+    response.drag_stopped()
+}
+
 pub fn draw(ui: &mut egui::Ui, texture: &egui::TextureHandle, trainer: &Trainer, sensors: bool) {
     let area = ui.available_rect_before_wrap();
-    let scale = (area.width() / WORLD.x).min(area.height() / WORLD.y);
-    let world = Rect::from_center_size(area.center(), WORLD * scale);
+    let (world, scale) = fit(area);
     let screen = |p: Pos2| world.min + p.to_vec2() * scale;
     let painter = ui.painter_at(area);
     let uv = Rect::from_min_max(Pos2::ZERO, pos2(1.0, 1.0));

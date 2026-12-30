@@ -1,9 +1,11 @@
 use crate::brain::Brain;
 use crate::car::{Car, DT};
+use crate::layout::{self, Layout};
+use crate::storage;
 use crate::track::Track;
 use fastrand::Rng;
 use serde::{Deserialize, Serialize};
-use std::{fs, io, path::Path};
+use std::{io, path::Path};
 
 pub const POPULATION: usize = 100;
 const ELITES: usize = 4;
@@ -17,6 +19,13 @@ struct Progress {
     brains: Vec<Brain>,
     history: Vec<f32>,
     best_lap: Option<f32>,
+    /// Name of the track the history and best lap belong to.
+    #[serde(default = "first_track")]
+    track: String,
+}
+
+fn first_track() -> String {
+    layout::builtin().swap_remove(0).name
 }
 
 pub struct Trainer {
@@ -28,7 +37,8 @@ pub struct Trainer {
 }
 
 impl Trainer {
-    pub fn new(track: Track, seed: u64) -> Self {
+    pub fn new(layout: &Layout, seed: u64) -> Self {
+        let track = layout.build();
         let mut rng = Rng::with_seed(seed);
         let brains = (0..POPULATION).map(|_| Brain::random(&mut rng)).collect();
         let cars = (0..POPULATION).map(|_| Car::new(&track)).collect();
@@ -36,6 +46,7 @@ impl Trainer {
             brains,
             history: Vec::new(),
             best_lap: None,
+            track: layout.name.clone(),
         };
         Self {
             track,
@@ -44,6 +55,27 @@ impl Trainer {
             elapsed: 0.0,
             rng,
         }
+    }
+
+    /// Moves the same brains to another track. Results are per track, so they reset
+    /// unless this is the track they were earned on.
+    pub fn set_track(&mut self, layout: &Layout) {
+        if self.progress.track != layout.name {
+            self.progress.track = layout.name.clone();
+            self.progress.history.clear();
+            self.progress.best_lap = None;
+        }
+        self.track = layout.build();
+        self.restart();
+    }
+
+    pub fn track_name(&self) -> &str {
+        &self.progress.track
+    }
+
+    fn restart(&mut self) {
+        self.cars = (0..POPULATION).map(|_| Car::new(&self.track)).collect();
+        self.elapsed = 0.0;
     }
 
     pub fn generation(&self) -> usize {
@@ -112,22 +144,16 @@ impl Trainer {
             next.push(Brain::child(&parents[a], &parents[b], &mut self.rng));
         }
         self.progress.brains = next;
-        self.cars = (0..POPULATION).map(|_| Car::new(&self.track)).collect();
-        self.elapsed = 0.0;
+        self.restart();
     }
 
     pub fn save(&self, path: &Path) -> io::Result<()> {
-        if let Some(folder) = path.parent() {
-            fs::create_dir_all(folder)?;
-        }
-        let temporary = path.with_extension("tmp");
-        fs::write(&temporary, serde_json::to_vec(&self.progress)?)?;
-        fs::rename(temporary, path)
+        storage::write(path, &self.progress)
     }
 
-    /// Restores saved progress; the interrupted generation restarts from the start line.
+    /// Restores saved progress. Call `set_track` with the layout named by `track_name` next.
     pub fn load(&mut self, path: &Path) -> io::Result<()> {
-        let progress: Progress = serde_json::from_slice(&fs::read(path)?)?;
+        let progress: Progress = storage::read(path)?;
         if progress.brains.len() != POPULATION || !progress.brains.iter().all(Brain::is_valid) {
             return Err(io::Error::new(
                 io::ErrorKind::InvalidData,
@@ -135,8 +161,7 @@ impl Trainer {
             ));
         }
         self.progress = progress;
-        self.cars = (0..POPULATION).map(|_| Car::new(&self.track)).collect();
-        self.elapsed = 0.0;
+        self.restart();
         Ok(())
     }
 }
@@ -145,24 +170,38 @@ impl Trainer {
 mod tests {
     use super::*;
 
-    #[test]
-    fn learns_to_finish_a_lap_and_survives_a_restart() {
-        let mut trainer = Trainer::new(Track::default_circuit(), 1);
+    fn learn_a_lap(trainer: &mut Trainer) {
         while trainer.best_lap().is_none() && trainer.generation() <= 60 {
             trainer.step();
         }
-        println!(
-            "generation {}, history {:?}",
-            trainer.generation(),
-            trainer.history()
-        );
-        assert!(trainer.best_lap().is_some());
+        let name = trainer.track_name();
+        println!("{name}: lap by generation {}", trainer.generation());
+        assert!(trainer.best_lap().is_some(), "{name}");
+    }
+
+    #[test]
+    fn every_builtin_track_can_be_learned() {
+        for layout in layout::builtin() {
+            learn_a_lap(&mut Trainer::new(&layout, 1));
+        }
+    }
+
+    #[test]
+    fn progress_survives_a_restart_and_brains_survive_a_new_track() {
+        let layouts = layout::builtin();
+        let mut trainer = Trainer::new(&layouts[0], 1);
+        learn_a_lap(&mut trainer);
 
         let path = std::env::temp_dir().join("motio-test/training.json");
         trainer.save(&path).unwrap();
-        let mut restored = Trainer::new(Track::default_circuit(), 2);
+        let mut restored = Trainer::new(&layouts[1], 2);
         restored.load(&path).unwrap();
+        restored.set_track(&layouts[0]);
         assert_eq!(restored.generation(), trainer.generation());
         assert_eq!(restored.best_lap(), trainer.best_lap());
+
+        restored.set_track(&layouts[1]);
+        assert_eq!(restored.generation(), 1);
+        assert_eq!(restored.best_lap(), None);
     }
 }
