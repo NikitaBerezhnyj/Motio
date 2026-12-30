@@ -3,6 +3,8 @@ use eframe::egui::{Pos2, pos2};
 use serde::{Deserialize, Serialize};
 
 const WIDTH: f32 = 70.0;
+/// Converted from github.com/bacinger/f1-circuits (MIT, see assets/f1-circuits.LICENSE.md).
+const CIRCUITS: &str = include_str!("../assets/f1-circuits.json");
 const MARGIN: f32 = 45.0;
 const CONTROL_SPACING: f32 = 40.0;
 const MIN_LENGTH: f32 = 800.0;
@@ -13,12 +15,18 @@ const MIN_EXTENT: f32 = 250.0;
 pub struct Layout {
     pub name: String,
     points: Vec<[f32; 2]>,
+    #[serde(default = "default_width")]
+    width: f32,
+}
+
+fn default_width() -> f32 {
+    WIDTH
 }
 
 impl Layout {
     pub fn build(&self) -> Track {
         let controls: Vec<Pos2> = self.points.iter().map(|&[x, y]| pos2(x, y)).collect();
-        Track::new(&controls, WIDTH)
+        Track::new(&controls, self.width)
     }
 
     /// Turns a mouse stroke, in world coordinates, into a closed track. The first point
@@ -52,6 +60,7 @@ impl Layout {
         (length >= MIN_LENGTH && extent >= MIN_EXTENT).then(|| Self {
             name,
             points: points.iter().map(|p| [p.x, p.y]).collect(),
+            width: WIDTH,
         })
     }
 }
@@ -67,8 +76,9 @@ pub fn builtin() -> Vec<Layout> {
     let layout = |name: &str, points: &[[f32; 2]]| Layout {
         name: name.to_owned(),
         points: points.to_vec(),
+        width: WIDTH,
     };
-    vec![
+    let mut tracks = vec![
         layout(
             "Змійка",
             &[
@@ -128,7 +138,10 @@ pub fn builtin() -> Vec<Layout> {
                 [100.0, 400.0],
             ],
         ),
-    ]
+    ];
+    let circuits: Vec<Layout> = serde_json::from_str(CIRCUITS).expect("bundled circuits");
+    tracks.extend(circuits);
+    tracks
 }
 
 #[cfg(test)]

@@ -12,6 +12,7 @@ pub struct Track {
     cumulative: Vec<f32>,
     grid: Vec<f32>,
     columns: usize,
+    width: f32,
 }
 
 impl Track {
@@ -43,6 +44,7 @@ impl Track {
             cumulative,
             grid,
             columns,
+            width,
         }
     }
 
@@ -64,6 +66,10 @@ impl Track {
             travelled += clearance;
         }
         travelled.min(range)
+    }
+
+    pub fn width(&self) -> f32 {
+        self.width
     }
 
     pub fn start(&self) -> (Pos2, f32) {
