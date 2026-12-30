@@ -23,7 +23,7 @@ Planned, in order:
 3. Click a car to see its inputs and neurons.
 4. A visual design pass.
 
-Champions are specialists. Networks trained on the twisty wide tracks usually drive the other wide ones, but most crash on the much narrower F1 circuits, so train on the circuit you want to race. Switching tracks during training would help here.
+Switching tracks during training is cheap: a population trained elsewhere usually finds a lap on a new circuit within a few generations. A single champion has no such margin and can crash on a track it has never seen. Distances are fed to the network relative to road width, which helps champions trained on one F1 circuit drive the others.
 
 ## Technologies Used
 
