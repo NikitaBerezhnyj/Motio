@@ -13,16 +13,17 @@ A hundred cars start on the same track. Each sees five rays to the edge of the r
 - Progress is saved after every generation to `save/training.json` and resumed on the next launch.
 - Three built-in tracks, plus your own: draw a loop with the mouse and it becomes a road, kept in `save/tracks.json`.
 - Switching tracks keeps the trained networks, so you can see how well they cope somewhere new.
+- F1 circuits: Monza, Silverstone, Spa, Red Bull Ring, Interlagos and Suzuka. The longer ones take tens of generations to learn.
+- Champions: save the best driver of the last generation, name it, and race chosen champions over three laps, passing through each other.
 
 Planned, in order:
 
-1. Champions: save the best car with a name and colour, then run chosen champions against each other in a time trial.
-2. Real races: a starting grid, collisions, and sensors that see other cars, so drivers learn to avoid each other.
-3. F1 circuit presets from [bacinger/f1-circuits](https://github.com/bacinger/f1-circuits) (GeoJSON, MIT, attribution required), names only, with camera zoom if large tracks need it.
-4. Click a car to see its inputs and neurons.
-5. A visual design pass.
+1. Real races: a starting grid, collisions, and sensors that see other cars, so drivers learn to avoid each other.
+2. A bigger world with camera zoom, which would let Monaco in: at this scale its hairpin is too tight to drive.
+3. Click a car to see its inputs and neurons.
+4. A visual design pass.
 
-Networks trained on twisty tracks tend to drive other tracks right away, while those trained on the fast oval have to relearn.
+Champions are specialists. Networks trained on the twisty wide tracks usually drive the other wide ones, but most crash on the much narrower F1 circuits, so train on the circuit you want to race. Switching tracks during training would help here.
 
 ## Technologies Used
 
@@ -30,6 +31,7 @@ Networks trained on twisty tracks tend to drive other tracks right away, while t
 - `eframe` / `egui` for the window and drawing, `egui_plot` for the graph
 - `serde` / `serde_json` for saves
 - No ML libraries: the network is tiny and its internals are meant to be visible
+- Circuit shapes from [bacinger/f1-circuits](https://github.com/bacinger/f1-circuits), MIT ([licence](assets/f1-circuits.LICENSE.md)). This project is not affiliated with Formula 1.
 
 ## Getting Started
 
@@ -45,8 +47,9 @@ Once the project is running, you can:
 
 1. Raise the speed slider to train faster.
 2. Pick a track, or draw one: hold the left button and trace a loop in one stroke (Escape cancels).
-3. Press Space to pause.
-4. Start training over with the button in the side panel.
+3. Save champions after a generation finishes, tick some and start a time trial.
+4. Press Space to pause.
+5. Start training over with the button in the side panel.
 
 ## License & Community Guidelines
 
