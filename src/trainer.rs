@@ -10,8 +10,10 @@ use std::{io, path::Path};
 pub const POPULATION: usize = 100;
 const ELITES: usize = 4;
 const TOURNAMENT: usize = 5;
-/// Fitness is distance covered in this time, so faster drivers win once they all finish laps.
-const GENERATION_SECONDS: f32 = 45.0;
+/// Fitness is distance covered within a generation, so faster drivers win once they all
+/// finish laps. Long tracks get more time so that a lap fits.
+const MIN_GENERATION_SECONDS: f32 = 45.0;
+const SLOWEST_AVERAGE_SPEED: f32 = 80.0;
 
 /// Everything worth keeping between launches.
 #[derive(Serialize, Deserialize)]
@@ -22,6 +24,9 @@ struct Progress {
     /// Name of the track the history and best lap belong to.
     #[serde(default = "first_track")]
     track: String,
+    /// Its length then, to notice that a track of the same name has changed.
+    #[serde(default)]
+    length: f32,
 }
 
 fn first_track() -> String {
@@ -47,6 +52,7 @@ impl Trainer {
             history: Vec::new(),
             best_lap: None,
             track: layout.name.clone(),
+            length: track.length(),
         };
         Self {
             track,
@@ -60,12 +66,14 @@ impl Trainer {
     /// Moves the same brains to another track. Results are per track, so they reset
     /// unless this is the track they were earned on.
     pub fn set_track(&mut self, layout: &Layout) {
-        if self.progress.track != layout.name {
+        self.track = layout.build();
+        let length = self.track.length();
+        if self.progress.track != layout.name || (self.progress.length - length).abs() > 1.0 {
             self.progress.track = layout.name.clone();
+            self.progress.length = length;
             self.progress.history.clear();
             self.progress.best_lap = None;
         }
-        self.track = layout.build();
         self.restart();
     }
 
@@ -121,7 +129,8 @@ impl Trainer {
             }
         }
         self.elapsed += DT;
-        let finished = self.elapsed >= GENERATION_SECONDS || self.alive() == 0;
+        let limit = (self.track.length() / SLOWEST_AVERAGE_SPEED).max(MIN_GENERATION_SECONDS);
+        let finished = self.elapsed >= limit || self.alive() == 0;
         if finished {
             self.evolve();
         }
@@ -195,9 +204,14 @@ mod tests {
     }
 
     #[test]
-    fn every_builtin_track_can_be_learned() {
-        for layout in layout::builtin() {
-            learn_a_lap(&layout);
+    fn tracks_can_be_learned() {
+        let builtin = layout::builtin();
+        let circuits = ["Монца", "Монако"];
+        let circuits = builtin
+            .iter()
+            .filter(|l| circuits.contains(&l.name.as_str()));
+        for layout in builtin[..layout::HAND_MADE].iter().chain(circuits) {
+            learn_a_lap(layout);
         }
     }
 

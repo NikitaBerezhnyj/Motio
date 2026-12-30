@@ -1,5 +1,5 @@
 use crate::App;
-use crate::layout::Layout;
+use crate::layout::{HAND_MADE, Layout};
 use crate::race::LAPS;
 use crate::trainer::{POPULATION, Trainer};
 use crate::view;
@@ -33,7 +33,12 @@ impl App {
             .selected_text(current)
             .height(400.0)
             .show_ui(ui, |ui| {
-                for layout in self.layouts() {
+                let (hand_made, circuits) = self.builtin.split_at(HAND_MADE);
+                let own = hand_made.iter().chain(&self.custom);
+                for (index, layout) in own.chain(circuits).enumerate() {
+                    if index == HAND_MADE + self.custom.len() {
+                        ui.separator();
+                    }
                     let selected = layout.name == current;
                     if ui.selectable_label(selected, &layout.name).clicked() {
                         chosen = Some(layout.clone());
@@ -44,6 +49,19 @@ impl App {
     }
 
     fn playback_controls(&mut self, ui: &mut egui::Ui) {
+        ui.horizontal(|ui| {
+            if ui
+                .checkbox(&mut self.camera.follow, "Стежити за лідером")
+                .changed()
+                && self.camera.follow
+            {
+                self.camera.zoom = self.camera.zoom.max(4.0);
+            }
+            if ui.button("Уся траса").clicked() {
+                self.camera = view::Camera::default();
+            }
+        });
+        ui.small("Коліщатко — зум, перетягування — зсув");
         ui.add(egui::Slider::new(&mut self.speed, 1..=50).text("швидкість"));
         ui.checkbox(&mut self.show_sensors, "Промені лідера");
         let pause = if self.paused {

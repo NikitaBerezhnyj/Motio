@@ -30,6 +30,7 @@ struct App {
     /// The running time trial and the name of its track; training waits meanwhile.
     trial: Option<(String, TimeTrial)>,
     track_texture: Option<egui::TextureHandle>,
+    camera: view::Camera,
     speed: u32,
     paused: bool,
     show_sensors: bool,
@@ -63,6 +64,7 @@ impl App {
             entrants: BTreeSet::new(),
             trial: None,
             track_texture: None,
+            camera: view::Camera::default(),
             speed: 1,
             paused: false,
             show_sensors: true,
@@ -88,7 +90,7 @@ impl App {
 
     fn select(&mut self, layout: &Layout) {
         self.trainer.set_track(layout);
-        self.track_texture = None;
+        self.reset_view();
         self.status = String::new();
         self.save();
     }
@@ -135,13 +137,18 @@ impl App {
             .collect();
         let trial = TimeTrial::new(layout.build(), drivers);
         self.trial = Some((layout.name.clone(), trial));
-        self.track_texture = None;
+        self.reset_view();
         self.pending_ticks = 0.0;
     }
 
     fn stop_trial(&mut self) {
         self.trial = None;
+        self.reset_view();
+    }
+
+    fn reset_view(&mut self) {
         self.track_texture = None;
+        self.camera.new_track();
     }
 
     fn finish_drawing(&mut self, stroke: &[egui::Pos2]) {
@@ -206,7 +213,15 @@ impl App {
                 (racers.collect(), self.trainer.leader())
             }
         };
-        view::draw(ui, texture, track, &racers, focus, self.show_sensors);
+        view::draw(
+            ui,
+            texture,
+            track,
+            &racers,
+            focus,
+            self.show_sensors,
+            &mut self.camera,
+        );
     }
 }
 

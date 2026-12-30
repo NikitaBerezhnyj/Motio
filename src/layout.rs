@@ -2,7 +2,7 @@ use crate::track::{Track, WORLD};
 use eframe::egui::{Pos2, pos2};
 use serde::{Deserialize, Serialize};
 
-pub const WIDTH: f32 = 70.0;
+const WIDTH: f32 = 70.0;
 /// Converted from github.com/bacinger/f1-circuits (MIT, see assets/f1-circuits.LICENSE.md).
 const CIRCUITS: &str = include_str!("../assets/f1-circuits.json");
 const MARGIN: f32 = 45.0;
@@ -15,18 +15,12 @@ const MIN_EXTENT: f32 = 250.0;
 pub struct Layout {
     pub name: String,
     points: Vec<[f32; 2]>,
-    #[serde(default = "default_width")]
-    width: f32,
-}
-
-fn default_width() -> f32 {
-    WIDTH
 }
 
 impl Layout {
     pub fn build(&self) -> Track {
         let controls: Vec<Pos2> = self.points.iter().map(|&[x, y]| pos2(x, y)).collect();
-        Track::new(&controls, self.width)
+        Track::new(&controls, WIDTH)
     }
 
     /// Turns a mouse stroke, in world coordinates, into a closed track. The first point
@@ -60,7 +54,6 @@ impl Layout {
         (length >= MIN_LENGTH && extent >= MIN_EXTENT).then(|| Self {
             name,
             points: points.iter().map(|p| [p.x, p.y]).collect(),
-            width: WIDTH,
         })
     }
 }
@@ -72,11 +65,13 @@ fn keep_inside(p: Pos2) -> Pos2 {
     )
 }
 
+/// How many of `builtin()` are hand-made; the F1 circuits follow them.
+pub const HAND_MADE: usize = 3;
+
 pub fn builtin() -> Vec<Layout> {
     let layout = |name: &str, points: &[[f32; 2]]| Layout {
         name: name.to_owned(),
         points: points.to_vec(),
-        width: WIDTH,
     };
     let mut tracks = vec![
         layout(
@@ -168,6 +163,15 @@ mod tests {
             track.length()
         );
         assert!(track.clearance(track.start().0) > 30.0);
+    }
+
+    #[test]
+    fn every_builtin_track_starts_on_the_road() {
+        for layout in builtin() {
+            let track = layout.build();
+            let (start, _) = track.start();
+            assert!(track.clearance(start) > 12.0, "{}", layout.name);
+        }
     }
 
     #[test]

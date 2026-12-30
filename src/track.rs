@@ -4,15 +4,19 @@ pub const WORLD: Vec2 = Vec2::new(1200.0, 820.0);
 pub const CELL: f32 = 2.0;
 const SPACING: f32 = 8.0;
 const SEARCH: isize = 10;
+/// Sections this far apart along the lap count as separate roads.
+const SEPARATE: f32 = 165.0;
+const MIN_HALF_WIDTH: f32 = 18.0;
 
-/// A closed road of constant width. Walls are defined by the distance to the centerline,
+/// A closed road, narrowed only where another part of it passes close by. Walls are defined by the distance to the centerline,
 /// so any shape works, including tight hand-drawn corners where offset edges would fold.
 pub struct Track {
     points: Vec<Pos2>,
     cumulative: Vec<f32>,
     grid: Vec<f32>,
+    half_widths: Vec<f32>,
+    size: Vec2,
     columns: usize,
-    width: f32,
 }
 
 impl Track {
@@ -23,19 +27,23 @@ impl Track {
             let next = points[(i + 1) % points.len()];
             cumulative.push(cumulative[i] + points[i].distance(next));
         }
-        let columns = (WORLD.x / CELL) as usize;
-        let rows = (WORLD.y / CELL) as usize;
-        let half = width / 2.0;
-        let mut grid = vec![-half; columns * rows];
+        let half_widths = half_widths(&points, &cumulative, width / 2.0);
+        let far = points.iter().fold(Pos2::ZERO, |far, p| far.max(*p));
+        let size = WORLD.max(far.to_vec2() + Vec2::splat(width));
+        let columns = (size.x / CELL) as usize;
+        let rows = (size.y / CELL) as usize;
+        let mut grid = vec![-width; columns * rows];
         for i in 0..points.len() {
-            let (a, b) = (points[i], points[(i + 1) % points.len()]);
+            let next = (i + 1) % points.len();
+            let (a, b) = (points[i], points[next]);
             let cell = |v: f32, limit: usize| ((v / CELL).max(0.0) as usize).min(limit - 1);
             for y in cell(a.y.min(b.y) - width, rows)..=cell(a.y.max(b.y) + width, rows) {
                 for x in cell(a.x.min(b.x) - width, columns)..=cell(a.x.max(b.x) + width, columns) {
                     let center = pos2((x as f32 + 0.5) * CELL, (y as f32 + 0.5) * CELL);
-                    let clearance = half - project(center, a, b).0;
+                    let (distance, t) = project(center, a, b);
+                    let half = half_widths[i] + t * (half_widths[next] - half_widths[i]);
                     let slot = &mut grid[y * columns + x];
-                    *slot = slot.max(clearance);
+                    *slot = slot.max(half - distance);
                 }
             }
         }
@@ -43,14 +51,19 @@ impl Track {
             points,
             cumulative,
             grid,
+            half_widths,
+            size,
             columns,
-            width,
         }
+    }
+
+    pub fn size(&self) -> Vec2 {
+        self.size
     }
 
     /// Distance to the nearest wall; negative outside the road.
     pub fn clearance(&self, p: Pos2) -> f32 {
-        if p.x < 0.0 || p.y < 0.0 || p.x >= WORLD.x || p.y >= WORLD.y {
+        if p.x < 0.0 || p.y < 0.0 || p.x >= self.size.x || p.y >= self.size.y {
             return -1.0;
         }
         self.grid[(p.y / CELL) as usize * self.columns + (p.x / CELL) as usize]
@@ -68,8 +81,8 @@ impl Track {
         travelled.min(range)
     }
 
-    pub fn width(&self) -> f32 {
-        self.width
+    pub fn start_half_width(&self) -> f32 {
+        self.half_widths[0]
     }
 
     pub fn start(&self) -> (Pos2, f32) {
@@ -97,6 +110,27 @@ impl Track {
         }
         (best.1, best.2)
     }
+}
+
+/// Keeps a wall between sections that run close to each other.
+fn half_widths(points: &[Pos2], cumulative: &[f32], full: f32) -> Vec<f32> {
+    let length = cumulative[points.len()];
+    let tight: Vec<f32> = (0..points.len())
+        .map(|i| {
+            let gap = (0..points.len())
+                .filter(|&j| {
+                    let along = (cumulative[i] - cumulative[j]).abs();
+                    along.min(length - along) > SEPARATE
+                })
+                .map(|j| points[i].distance(points[j]))
+                .fold(f32::MAX, f32::min);
+            (gap / 2.0 - 2.0).max(MIN_HALF_WIDTH).min(full)
+        })
+        .collect();
+    let n = tight.len();
+    (0..n)
+        .map(|i| (0..9).map(|k| tight[(i + n + k - 4) % n]).sum::<f32>() / 9.0)
+        .collect()
 }
 
 fn project(p: Pos2, a: Pos2, b: Pos2) -> (f32, f32) {
