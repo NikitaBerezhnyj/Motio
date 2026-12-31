@@ -1,0 +1,436 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-31T18:09:15+00:00",
+  "title": "Design System: Motio",
+  "extensions": {
+    "colorMeta": {
+      "table": {
+        "role": "neutral",
+        "displayName": "Table",
+        "canonical": "#eef1f6",
+        "tonalRamp": [
+          "oklch(15% 0.004 261)",
+          "oklch(26% 0.007 261)",
+          "oklch(38% 0.007 261)",
+          "oklch(49% 0.007 261)",
+          "oklch(61% 0.007 261)",
+          "oklch(72% 0.007 261)",
+          "oklch(84% 0.007 261)",
+          "oklch(95% 0.004 261)"
+        ]
+      },
+      "card": {
+        "role": "neutral",
+        "displayName": "Card White",
+        "canonical": "#ffffff",
+        "tonalRamp": [
+          "oklch(15% 0.000 90)",
+          "oklch(26% 0.000 90)",
+          "oklch(38% 0.000 90)",
+          "oklch(49% 0.000 90)",
+          "oklch(61% 0.000 90)",
+          "oklch(72% 0.000 90)",
+          "oklch(84% 0.000 90)",
+          "oklch(95% 0.000 90)"
+        ]
+      },
+      "ink": {
+        "role": "neutral",
+        "displayName": "Ink Navy",
+        "canonical": "#14213d",
+        "tonalRamp": [
+          "oklch(15% 0.033 264)",
+          "oklch(26% 0.056 264)",
+          "oklch(38% 0.056 264)",
+          "oklch(49% 0.056 264)",
+          "oklch(61% 0.056 264)",
+          "oklch(72% 0.056 264)",
+          "oklch(84% 0.056 264)",
+          "oklch(95% 0.033 264)"
+        ]
+      },
+      "muted": {
+        "role": "neutral",
+        "displayName": "Muted Navy",
+        "canonical": "#4a5775",
+        "tonalRamp": [
+          "oklch(15% 0.030 266)",
+          "oklch(26% 0.052 266)",
+          "oklch(38% 0.052 266)",
+          "oklch(49% 0.052 266)",
+          "oklch(61% 0.052 266)",
+          "oklch(72% 0.052 266)",
+          "oklch(84% 0.052 266)",
+          "oklch(95% 0.030 266)"
+        ]
+      },
+      "line": {
+        "role": "neutral",
+        "displayName": "Hairline",
+        "canonical": "#d5dbe7",
+        "tonalRamp": [
+          "oklch(15% 0.010 264)",
+          "oklch(26% 0.018 264)",
+          "oklch(38% 0.018 264)",
+          "oklch(49% 0.018 264)",
+          "oklch(61% 0.018 264)",
+          "oklch(72% 0.018 264)",
+          "oklch(84% 0.018 264)",
+          "oklch(95% 0.010 264)"
+        ]
+      },
+      "cobalt": {
+        "role": "primary",
+        "displayName": "Header Cobalt",
+        "canonical": "#1f4fd1",
+        "tonalRamp": [
+          "oklch(15% 0.120 264)",
+          "oklch(26% 0.207 264)",
+          "oklch(38% 0.207 264)",
+          "oklch(49% 0.207 264)",
+          "oklch(61% 0.207 264)",
+          "oklch(72% 0.207 264)",
+          "oklch(84% 0.207 264)",
+          "oklch(95% 0.120 264)"
+        ]
+      },
+      "sunny": {
+        "role": "secondary",
+        "displayName": "Sunny Yellow",
+        "canonical": "#ffcc21",
+        "tonalRamp": [
+          "oklch(15% 0.099 90)",
+          "oklch(26% 0.171 90)",
+          "oklch(38% 0.171 90)",
+          "oklch(49% 0.171 90)",
+          "oklch(61% 0.171 90)",
+          "oklch(72% 0.171 90)",
+          "oklch(84% 0.171 90)",
+          "oklch(95% 0.099 90)"
+        ]
+      },
+      "kerb": {
+        "role": "tertiary",
+        "displayName": "Kerb Red",
+        "canonical": "#e8432e",
+        "tonalRamp": [
+          "oklch(15% 0.119 31)",
+          "oklch(26% 0.205 31)",
+          "oklch(38% 0.205 31)",
+          "oklch(49% 0.205 31)",
+          "oklch(61% 0.205 31)",
+          "oklch(72% 0.205 31)",
+          "oklch(84% 0.205 31)",
+          "oklch(95% 0.119 31)"
+        ]
+      },
+      "grass": {
+        "role": "tertiary",
+        "displayName": "Grass Green",
+        "canonical": "#7fbf6a",
+        "tonalRamp": [
+          "oklch(15% 0.077 138)",
+          "oklch(26% 0.134 138)",
+          "oklch(38% 0.134 138)",
+          "oklch(49% 0.134 138)",
+          "oklch(61% 0.134 138)",
+          "oklch(72% 0.134 138)",
+          "oklch(84% 0.134 138)",
+          "oklch(95% 0.077 138)"
+        ]
+      },
+      "asphalt": {
+        "role": "tertiary",
+        "displayName": "Slate Asphalt",
+        "canonical": "#4a4f5c",
+        "tonalRamp": [
+          "oklch(15% 0.013 269)",
+          "oklch(26% 0.022 269)",
+          "oklch(38% 0.022 269)",
+          "oklch(49% 0.022 269)",
+          "oklch(61% 0.022 269)",
+          "oklch(72% 0.022 269)",
+          "oklch(84% 0.022 269)",
+          "oklch(95% 0.013 269)"
+        ]
+      },
+      "control": {
+        "role": "neutral",
+        "displayName": "Control",
+        "canonical": "#e3e8f2",
+        "tonalRamp": [
+          "oklch(15% 0.008 264)",
+          "oklch(26% 0.015 264)",
+          "oklch(38% 0.015 264)",
+          "oklch(49% 0.015 264)",
+          "oklch(61% 0.015 264)",
+          "oklch(72% 0.015 264)",
+          "oklch(84% 0.015 264)",
+          "oklch(95% 0.008 264)"
+        ]
+      },
+      "control-hover": {
+        "role": "neutral",
+        "displayName": "Control Hover",
+        "canonical": "#d3dbec",
+        "tonalRamp": [
+          "oklch(15% 0.014 266)",
+          "oklch(26% 0.025 266)",
+          "oklch(38% 0.025 266)",
+          "oklch(49% 0.025 266)",
+          "oklch(61% 0.025 266)",
+          "oklch(72% 0.025 266)",
+          "oklch(84% 0.025 266)",
+          "oklch(95% 0.014 266)"
+        ]
+      },
+      "control-active": {
+        "role": "neutral",
+        "displayName": "Control Active",
+        "canonical": "#c3cee6",
+        "tonalRamp": [
+          "oklch(15% 0.021 266)",
+          "oklch(26% 0.036 266)",
+          "oklch(38% 0.036 266)",
+          "oklch(49% 0.036 266)",
+          "oklch(61% 0.036 266)",
+          "oklch(72% 0.036 266)",
+          "oklch(84% 0.036 266)",
+          "oklch(95% 0.021 266)"
+        ]
+      },
+      "paint-blue": {
+        "role": "tertiary",
+        "displayName": "Paint Blue",
+        "canonical": "#4f8bff",
+        "tonalRamp": [
+          "oklch(15% 0.106 262)",
+          "oklch(26% 0.184 262)",
+          "oklch(38% 0.184 262)",
+          "oklch(49% 0.184 262)",
+          "oklch(61% 0.184 262)",
+          "oklch(72% 0.184 262)",
+          "oklch(84% 0.184 262)",
+          "oklch(95% 0.106 262)"
+        ]
+      },
+      "paint-red": {
+        "role": "tertiary",
+        "displayName": "Paint Red",
+        "canonical": "#ff5a43",
+        "tonalRamp": [
+          "oklch(15% 0.118 31)",
+          "oklch(26% 0.204 31)",
+          "oklch(38% 0.204 31)",
+          "oklch(49% 0.204 31)",
+          "oklch(61% 0.204 31)",
+          "oklch(72% 0.204 31)",
+          "oklch(84% 0.204 31)",
+          "oklch(95% 0.118 31)"
+        ]
+      },
+      "paint-orange": {
+        "role": "tertiary",
+        "displayName": "Paint Orange",
+        "canonical": "#ff8a1f",
+        "tonalRamp": [
+          "oklch(15% 0.102 55)",
+          "oklch(26% 0.176 55)",
+          "oklch(38% 0.176 55)",
+          "oklch(49% 0.176 55)",
+          "oklch(61% 0.176 55)",
+          "oklch(72% 0.176 55)",
+          "oklch(84% 0.176 55)",
+          "oklch(95% 0.102 55)"
+        ]
+      },
+      "paint-teal": {
+        "role": "tertiary",
+        "displayName": "Paint Teal",
+        "canonical": "#2fd0bd",
+        "tonalRamp": [
+          "oklch(15% 0.075 183)",
+          "oklch(26% 0.129 183)",
+          "oklch(38% 0.129 183)",
+          "oklch(49% 0.129 183)",
+          "oklch(61% 0.129 183)",
+          "oklch(72% 0.129 183)",
+          "oklch(84% 0.129 183)",
+          "oklch(95% 0.075 183)"
+        ]
+      },
+      "paint-pink": {
+        "role": "tertiary",
+        "displayName": "Paint Pink",
+        "canonical": "#ff86b6",
+        "tonalRamp": [
+          "oklch(15% 0.090 356)",
+          "oklch(26% 0.155 356)",
+          "oklch(38% 0.155 356)",
+          "oklch(49% 0.155 356)",
+          "oklch(61% 0.155 356)",
+          "oklch(72% 0.155 356)",
+          "oklch(84% 0.155 356)",
+          "oklch(95% 0.090 356)"
+        ]
+      },
+      "paint-violet": {
+        "role": "tertiary",
+        "displayName": "Paint Violet",
+        "canonical": "#b58cff",
+        "tonalRamp": [
+          "oklch(15% 0.096 299)",
+          "oklch(26% 0.166 299)",
+          "oklch(38% 0.166 299)",
+          "oklch(49% 0.166 299)",
+          "oklch(61% 0.166 299)",
+          "oklch(72% 0.166 299)",
+          "oklch(84% 0.166 299)",
+          "oklch(95% 0.096 299)"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "The answer on the training screen."
+      },
+      "wordmark": {
+        "displayName": "Wordmark",
+        "purpose": "Motio in the header."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Section and track group names."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Card titles, tabs, primary buttons."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Pause, header training track, chart caption."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Text, labels and neutral buttons."
+      },
+      "small": {
+        "displayName": "Small",
+        "purpose": "Hints, network labels, name plates."
+      }
+    },
+    "shadows": [
+      {
+        "name": "popup",
+        "value": "6px 10px 8px rgba(0,0,0,0.098)",
+        "purpose": "Menus, dropdowns and tooltips only."
+      }
+    ],
+    "motion": [],
+    "breakpoints": []
+  },
+  "components": [
+    {
+      "name": "Neutral Button",
+      "kind": "button",
+      "description": "Everyday actions.",
+      "html": "<button class=\"ds-btn\">Draw a track</button>",
+      "css": ".ds-btn{font-family:Rubik,sans-serif;font-size:16px;color:#14213d;background:#e3e8f2;border:1px solid transparent;border-radius:10px;padding:6px 13px;min-height:32px;cursor:pointer;}.ds-btn:hover{background:#d3dbec;border-color:#1f4fd1}.ds-btn:focus-visible,.ds-btn:active{background:#c3cee6;outline:2px solid #1f4fd1;outline-offset:-1px}",
+      "refersTo": "button"
+    },
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "description": "The thing to press.",
+      "html": "<button class=\"ds-primary\">Save champion</button>",
+      "css": ".ds-primary{font-family:Rubik,sans-serif;font-size:16px;color:#14213d;background:#e3e8f2;border:1px solid transparent;border-radius:10px;padding:6px 13px;min-height:32px;cursor:pointer;font-weight:650;font-size:17px;background:#ffcc21}.ds-primary:hover{border-color:#1f4fd1}.ds-primary:focus-visible,.ds-primary:active{outline:2px solid #1f4fd1;outline-offset:-1px}.ds-primary:disabled{opacity:.5}",
+      "refersTo": "button-primary"
+    },
+    {
+      "name": "Header Tabs",
+      "kind": "nav",
+      "description": "The three screens in the cobalt bar.",
+      "html": "<nav class=\"ds-nav\"><button class=\"ds-tab ds-on\">Training</button><button class=\"ds-tab\">Tracks</button><button class=\"ds-tab\">Races</button></nav>",
+      "css": ".ds-nav{display:flex;gap:10px;background:#1f4fd1;padding:14px 20px}.ds-tab{font-family:Rubik,sans-serif;font-size:16px;color:#14213d;background:#e3e8f2;border:1px solid transparent;border-radius:10px;padding:6px 13px;min-height:32px;cursor:pointer;font-weight:650;font-size:17px;background:#1f4fd1;color:#fff}.ds-tab.ds-on{background:#ffcc21;color:#14213d}.ds-tab:hover{border-color:#1f4fd1}.ds-tab:focus-visible,.ds-tab:active{outline:2px solid #1f4fd1;outline-offset:-1px}",
+      "refersTo": "nav-tab"
+    },
+    {
+      "name": "Card",
+      "kind": "card",
+      "description": "A block in the right column.",
+      "html": "<div class=\"ds-card\"><div>They can complete a lap. Fastest:</div><div class=\"ds-big\">12.40 s</div></div>",
+      "css": ".ds-card{font-family:Rubik,sans-serif;font-size:16px;color:#14213d;background:#fff;border-radius:10px;padding:14px 18px}.ds-big{font-size:40px;font-weight:650}",
+      "refersTo": "card"
+    },
+    {
+      "name": "Text Field",
+      "kind": "input",
+      "description": "Renaming a champion.",
+      "html": "<input class=\"ds-input\" value=\"Champion 1\">",
+      "css": ".ds-input{font-family:Rubik,sans-serif;font-weight:650;font-size:17px;color:#14213d;background:#eef1f6;border:1px solid transparent;border-radius:10px;padding:4px 8px;width:220px}.ds-input:hover{border-color:#1f4fd1}.ds-input:focus{outline:none;border-color:#1f4fd1;border-width:1.5px}",
+      "refersTo": "input"
+    },
+    {
+      "name": "Track Tile",
+      "kind": "custom",
+      "description": "A gallery entry; sunny when browsed.",
+      "html": "<button class=\"ds-tile\"><span class=\"ds-grass\"><svg width=\"200\" height=\"120\" viewBox=\"0 0 200 120\"><path d=\"M50 30H150C185 30 185 90 150 90H50C15 90 15 30 50 30Z\" fill=\"none\" stroke=\"#ffffff\" stroke-width=\"22\"/><path d=\"M50 30H150C185 30 185 90 150 90H50C15 90 15 30 50 30Z\" fill=\"none\" stroke=\"#e8432e\" stroke-width=\"22\" stroke-dasharray=\"6 6\"/><path d=\"M50 30H150C185 30 185 90 150 90H50C15 90 15 30 50 30Z\" fill=\"none\" stroke=\"#4a4f5c\" stroke-width=\"16\"/><circle cx=\"100\" cy=\"30\" r=\"6\" fill=\"#ffcc21\"/></svg></span>Oval</button>",
+      "css": ".ds-tile{font-family:Rubik,sans-serif;font-weight:650;font-size:15px;color:#14213d;background:#fff;border:2px solid transparent;border-radius:10px;width:200px;padding:6px;text-align:left;cursor:pointer}.ds-grass{display:block;background:#7fbf6a;border-radius:10px;margin-bottom:8px}.ds-grass svg{width:100%;height:auto;display:block}.ds-tile:hover,.ds-tile:focus-visible{outline:none;border-color:#1f4fd1}"
+    },
+    {
+      "name": "Name Plate",
+      "kind": "chip",
+      "description": "A racer's name above its car.",
+      "html": "<span class=\"ds-plate\"><i></i>Champion 2</span>",
+      "css": ".ds-plate{font-family:Rubik,sans-serif;font-size:14px;color:#14213d;background:#fff;border-radius:10px;padding:2px 8px 2px 5px;display:inline-flex;align-items:center;gap:6px}.ds-plate i{width:8px;height:8px;border-radius:50%;background:#4f8bff;border:1px solid #14213d}"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Slot-Car Set on the Table",
+    "overview": "Motio looks like a toy slot-car set laid out on a cool pale table. The track is the content: a road with red-and-white kerbs on grass, large, with small painted cars on it. Around it sit a cobalt header and plain white cards.\n\nThe interface answers \"have they learned it\" before it offers controls. Color is bright and flat, type is one rounded family in two weights, and every corner shares one radius. The layout refuses the single settings column.",
+    "keyCharacteristics": [
+      "Light theme only, on a cool pale table.",
+      "One cobalt bar, white cards, sunny yellow for what to press and what is selected.",
+      "Every road is drawn with asphalt and red-and-white kerbs, at any size.",
+      "A driver keeps one paint on the track, its name plate and its list dot.",
+      "Flat surfaces; only floating menus cast a shadow."
+    ],
+    "rules": [
+      {
+        "name": "The One Driver, One Paint Rule",
+        "body": "A driver keeps one paint across the track, its name plate and the ink-outlined dot beside its name in lists and standings. Paints repeat after eight, so the watched ring or the name does the identifying.",
+        "section": "colors"
+      },
+      {
+        "name": "The Signal Rule",
+        "body": "In the network drawing cobalt is positive and kerb red is negative, blended from hairline by strength. The colors are always explained in words next to the drawing.",
+        "section": "colors"
+      },
+      {
+        "name": "The One Big Answer Rule",
+        "body": "Only the answer to \"have they learned it\" is set at display size.",
+        "section": "typography"
+      },
+      {
+        "name": "The Kerbed Road Rule",
+        "body": "Anything that shows a road (live track, gallery tile, preview, a stroke being drawn) shows it with red-and-white kerbs on grass.",
+        "section": "shapes"
+      }
+    ],
+    "dos": [
+      "**Do** use sunny for the thing to press or the thing currently selected.",
+      "**Do** put ink text on sunny and white text on cobalt.",
+      "**Do** use the single 10px radius.",
+      "**Do** draw every road with its kerbs on grass.",
+      "**Do** keep a driver's paint the same wherever it is named.",
+      "**Do** confirm destructive actions behind a \"Yes, ...\" menu item.",
+      "**Do** pair a signal color with words that say what it means."
+    ],
+    "donts": [
+      "**Don't** collapse a screen into a single settings column.",
+      "**Don't** add shadows to cards or bars.",
+      "**Don't** introduce a second typeface or a third weight."
+    ]
+  }
+}
