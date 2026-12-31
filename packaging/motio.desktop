@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Motio
+Comment=Watch small neural networks learn to drive
+Exec=motio
+Icon=motio
+Categories=Game;Simulation;
+StartupWMClass=Motio

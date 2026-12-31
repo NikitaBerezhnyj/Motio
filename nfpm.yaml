@@ -1,0 +1,18 @@
+name: motio
+arch: amd64
+version: ${VERSION}
+maintainer: NikitaBerezhnyj
+description: Watch small neural networks learn to drive
+license: MIT
+contents:
+  - src: target/release/motio
+    dst: /usr/bin/motio
+  - src: packaging/motio.desktop
+    dst: /usr/share/applications/motio.desktop
+  - src: assets/icon/icon.png
+    dst: /usr/share/pixmaps/motio.png
+overrides:
+  deb:
+    depends: [libgl1, libxkbcommon0, libxkbcommon-x11-0]
+  rpm:
+    depends: [mesa-libGL, libxkbcommon, libxkbcommon-x11]
