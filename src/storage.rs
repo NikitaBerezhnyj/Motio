@@ -20,10 +20,10 @@ pub fn set_aside(path: &Path, error: io::Error) -> String {
     let backup = path.with_extension("bak");
     match fs::rename(path, &backup) {
         Ok(()) => format!(
-            "{} не прочитався, копія в {}",
+            "{} could not be read, copy kept in {}",
             path.display(),
             backup.display()
         ),
-        Err(_) => format!("{} не прочитався: {error}", path.display()),
+        Err(_) => format!("{} could not be read: {error}", path.display()),
     }
 }
