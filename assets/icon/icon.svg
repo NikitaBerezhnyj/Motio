@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+  <rect width="1024" height="1024" rx="180" fill="#7fbf6a"/>
+  <g transform="translate(512 512) rotate(-45) scale(.9) translate(-512 -512)">
+    <g fill="none">
+      <path d="M512 512C600 394 660 330 748 330C852 330 906 410 906 512C906 614 852 694 748 694C660 694 600 630 512 512C424 394 364 330 276 330C172 330 118 410 118 512C118 614 172 694 276 694C364 694 424 630 512 512Z" stroke="#fff" stroke-width="212"/>
+      <path d="M512 512C600 394 660 330 748 330C852 330 906 410 906 512C906 614 852 694 748 694C660 694 600 630 512 512C424 394 364 330 276 330C172 330 118 410 118 512C118 614 172 694 276 694C364 694 424 630 512 512Z" stroke="#e8432e" stroke-width="212" stroke-dasharray="72 72"/>
+      <path d="M512 512C600 394 660 330 748 330C852 330 906 410 906 512C906 614 852 694 748 694C660 694 600 630 512 512C424 394 364 330 276 330C172 330 118 410 118 512C118 614 172 694 276 694C364 694 424 630 512 512Z" stroke="#4a4f5c" stroke-width="164"/>
+    </g>
+    <g transform="translate(748 330) scale(9.5)">
+      <path d="M-7-4.5h4M-7 4.5h4M2-4h4M2 4h4" stroke="#14213d" stroke-width="3"/>
+      <path d="M-8-3H0L9-1V1L0 3H-8Z" fill="#ffcc21" stroke="#14213d" stroke-width=".8"/>
+      <path d="M9-4V4" stroke="#ffcc21" stroke-width="1.5"/>
+      <path d="M-8-4V4" stroke="#ffcc21" stroke-width="2"/>
+      <circle cx="-1" r="1.6" fill="#14213d"/>
+    </g>
+  </g>
+</svg>
