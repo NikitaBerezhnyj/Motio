@@ -18,7 +18,7 @@ pub const SUNNY: Color32 = hex(0xffcc21);
 pub const KERB: Color32 = hex(0xe8432e);
 pub const GRASS: Color32 = hex(0x7fbf6a);
 pub const ASPHALT: Color32 = hex(0x4a4f5c);
-/// Car colours: the paints of a toy set, all clear against the asphalt.
+/// Car colors: the paints of a toy set, all clear against the asphalt.
 pub const PAINTS: [Color32; 8] = [
     SUNNY,
     hex(0x4f8bff),

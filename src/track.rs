@@ -112,7 +112,7 @@ impl Track {
     }
 
     /// Finds the position along the lap, looking only near the previous segment so that
-    /// neighbouring or crossing parts of the road cannot make progress jump.
+    /// neighboring or crossing parts of the road cannot make progress jump.
     pub fn locate(&self, segment: usize, p: Pos2) -> (usize, f32) {
         let count = self.points.len() as isize;
         let mut best = (f32::MAX, segment, 0.0);
