@@ -104,6 +104,10 @@ impl Trainer {
         (!self.progress.history.is_empty()).then(|| self.progress.brains[0].clone())
     }
 
+    pub fn brain(&self, car: usize) -> &Brain {
+        &self.progress.brains[car]
+    }
+
     pub fn alive(&self) -> usize {
         self.cars.iter().filter(|car| car.alive).count()
     }

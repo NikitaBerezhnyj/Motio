@@ -88,6 +88,16 @@ impl Track {
         self.half_widths.iter().copied().fold(f32::MAX, f32::min)
     }
 
+    /// Position along the lap of the centerline point nearest to `p`, searched everywhere.
+    pub fn along(&self, p: Pos2) -> f32 {
+        let distance = |i: &usize| self.points[*i].distance_sq(p);
+        let nearest = (0..self.points.len()).min_by(|a, b| distance(a).total_cmp(&distance(b)));
+        let i = nearest.unwrap_or(0);
+        let next = self.points[(i + 1) % self.points.len()];
+        let direction = (next - self.points[i]).normalized();
+        self.cumulative[i] + (p - self.points[i]).dot(direction)
+    }
+
     pub fn start_half_width(&self) -> f32 {
         self.half_widths[0]
     }
@@ -172,7 +182,7 @@ fn project(p: Pos2, a: Pos2, b: Pos2) -> (f32, f32) {
     (p.distance(a + ab * t), t)
 }
 
-fn catmull_rom(controls: &[Pos2]) -> Vec<Pos2> {
+pub fn catmull_rom(controls: &[Pos2]) -> Vec<Pos2> {
     let n = controls.len();
     let mut out = Vec::new();
     for i in 0..n {

@@ -1,4 +1,4 @@
-use crate::track::{Track, WORLD};
+use crate::track::{Track, WORLD, catmull_rom};
 use eframe::egui::{Pos2, pos2};
 use serde::{Deserialize, Serialize};
 
@@ -19,8 +19,16 @@ pub struct Layout {
 
 impl Layout {
     pub fn build(&self) -> Track {
-        let controls: Vec<Pos2> = self.points.iter().map(|&[x, y]| pos2(x, y)).collect();
-        Track::new(&controls, WIDTH)
+        Track::new(&self.controls(), WIDTH)
+    }
+
+    /// The smoothed centerline alone, cheap enough to draw a preview with.
+    pub fn outline(&self) -> Vec<Pos2> {
+        catmull_rom(&self.controls())
+    }
+
+    fn controls(&self) -> Vec<Pos2> {
+        self.points.iter().map(|&[x, y]| pos2(x, y)).collect()
     }
 
     /// Turns a mouse stroke, in world coordinates, into a closed track. The first point

@@ -69,15 +69,20 @@ impl Car {
         })
     }
 
-    pub fn step(&mut self, track: &Track, brain: &Brain) {
-        if !self.alive {
-            return;
-        }
+    /// What the network sees: the five rays and the speed, each from 0 to 1.
+    pub fn inputs(&self, track: &Track) -> [f32; INPUTS] {
         let mut inputs = [self.speed / MAX_SPEED; INPUTS];
         for (input, reading) in inputs.iter_mut().zip(self.sensors(track)) {
             *input = reading / SENSOR_RANGE;
         }
-        let [steering, pedal] = brain.think(inputs);
+        inputs
+    }
+
+    pub fn step(&mut self, track: &Track, brain: &Brain) {
+        if !self.alive {
+            return;
+        }
+        let [steering, pedal] = brain.think(self.inputs(track));
 
         let force = if pedal > 0.0 { ACCELERATION } else { BRAKING };
         self.speed = (self.speed + pedal * force * DT).clamp(0.0, MAX_SPEED);
