@@ -210,7 +210,7 @@ mod tests {
     #[test]
     fn tracks_can_be_learned() {
         let builtin = layout::builtin();
-        let circuits = ["Монца", "Монако"];
+        let circuits = ["Monza", "Monaco"];
         let circuits = builtin
             .iter()
             .filter(|l| circuits.contains(&l.name.as_str()));

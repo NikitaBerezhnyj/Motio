@@ -83,7 +83,7 @@ pub fn builtin() -> Vec<Layout> {
     };
     let mut tracks = vec![
         layout(
-            "Змійка",
+            "Serpent",
             &[
                 [150.0, 150.0],
                 [450.0, 100.0],
@@ -104,7 +104,7 @@ pub fn builtin() -> Vec<Layout> {
             ],
         ),
         layout(
-            "Швидка",
+            "Speedway",
             &[
                 [200.0, 200.0],
                 [600.0, 130.0],
@@ -117,7 +117,7 @@ pub fn builtin() -> Vec<Layout> {
             ],
         ),
         layout(
-            "Шпильки",
+            "Hairpins",
             &[
                 [120.0, 120.0],
                 [300.0, 120.0],
@@ -142,7 +142,8 @@ pub fn builtin() -> Vec<Layout> {
             ],
         ),
     ];
-    let circuits: Vec<Layout> = serde_json::from_str(CIRCUITS).expect("bundled circuits");
+    let mut circuits: Vec<Layout> = serde_json::from_str(CIRCUITS).expect("bundled circuits");
+    circuits.sort_by(|a, b| a.name.cmp(&b.name));
     tracks.extend(circuits);
     tracks
 }
@@ -162,7 +163,7 @@ mod tests {
 
     #[test]
     fn drawn_loop_becomes_a_road_even_when_overshot() {
-        let layout = Layout::from_stroke("коло".into(), &circle(300.0, 1.1)).unwrap();
+        let layout = Layout::from_stroke("circle".into(), &circle(300.0, 1.1)).unwrap();
         let track = layout.build();
         let expected = std::f32::consts::TAU * 300.0;
         assert!(
@@ -186,7 +187,7 @@ mod tests {
 
     #[test]
     fn scribbles_are_rejected() {
-        assert!(Layout::from_stroke("мало".into(), &circle(40.0, 1.0)).is_none());
-        assert!(Layout::from_stroke("пусто".into(), &[]).is_none());
+        assert!(Layout::from_stroke("small".into(), &circle(40.0, 1.0)).is_none());
+        assert!(Layout::from_stroke("empty".into(), &[]).is_none());
     }
 }
