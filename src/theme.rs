@@ -131,7 +131,9 @@ mod tests {
     fn the_typeface_writes_ukrainian() {
         let ctx = egui::Context::default();
         apply(&ctx);
-        let _ = ctx.run_ui(Default::default(), |_| {});
+        ctx.run_ui(Default::default(), |_| {})
+            .textures_delta
+            .clear();
         for font in [FontId::proportional(16.0), bold_font(16.0)] {
             let own = ctx.fonts(|fonts| fonts.definitions().families[&font.family][0].clone());
             let data = ctx.fonts(|fonts| fonts.definitions().font_data[&own].clone());
